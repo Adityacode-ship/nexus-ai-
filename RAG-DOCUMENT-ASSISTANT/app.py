@@ -88,8 +88,7 @@ def load_rag_system():
 
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
-        temperature=0,
-        api_key=os.getenv("GROQ_API_KEY")
+        temperature=0
     )
 
     return vectorstore, llm
@@ -693,10 +692,12 @@ if st.session_state.pending_question:
             try:
 
                 # Retrieve relevant chunks
-                docs = vectorstore.similarity_search(
+                # Retrieve relevant chunks with similarity threshold
+                results_with_scores = vectorstore.similarity_search_with_relevance_scores(
                     user_question,
                     k=5
                 )
+                docs = [doc for doc, score in results_with_scores if score >= 0.3]
 
                 if not docs:
 

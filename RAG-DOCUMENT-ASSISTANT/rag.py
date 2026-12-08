@@ -1,4 +1,3 @@
-
 import os
 import torch
 from dotenv import load_dotenv
@@ -11,9 +10,10 @@ from langchain_core.prompts import ChatPromptTemplate
 load_dotenv()
 
 # 2. Initialize embedding model
+device = "cuda" if torch.cuda.is_available() else "cpu"
 embedding_model = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2",
-    model_kwargs={"device": "cuda"}
+    model_kwargs={"device": device}
 )
 
 # 3. Load ChromaDB
@@ -23,16 +23,17 @@ vectorstore = Chroma(
     collection_name="rag_documents"
 )
 
+# 4. Initialize Groq LLM (keep only one model)
 # 4. Initialize Groq LLM
 llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-120b",  # or "llama-3.3-70b-versatile"
     temperature=0
-    api_key=os.getenv("GROQ_API_KEY")
 )
 
-# 5. Create prompt
+# 5. Create strict grounding prompt
 prompt = ChatPromptTemplate.from_template("""
 Answer the question using only the context below.
+Do not use outside knowledge or make assumptions.
 
 If the answer is not available in the context,
 say: I could not find this information in the document.
@@ -49,27 +50,24 @@ Answer:
 # 6. Ask question
 question = input("Ask your question: ")
 
-# 7. Retrieve relevant chunks
-docs = vectorstore.similarity_search(question, k=5)
+# 7. Retrieve relevant chunks with similarity threshold
+results_with_scores = vectorstore.similarity_search_with_relevance_scores(question, k=5)
+valid_docs = [doc for doc, score in results_with_scores if score >= 0.3]
 
-context = "\n\n".join(
-    doc.page_content for doc in docs
-)
+if not valid_docs:
+    print("\nAI Answer:\n")
+    print("I could not find this information in the document.")
+else:
+    context = "\n\n".join(doc.page_content for doc in valid_docs)
 
-llm = ChatGroq(
-    model="openai/gpt-oss-120b",
-    temperature=0
-)
+    # 8. Generate answer
+    chain = prompt | llm
+    response = chain.invoke({
+        "context": context,
+        "question": question
+    })
 
-# 8. Generate answer
-chain = prompt | llm
-
-response = chain.invoke({
-    "context": context,
-    "question": question
-})
-
-print("\nAI Answer:\n")
-print(response.content)
+    print("\nAI Answer:\n")
+    print(response.content)
 
 

@@ -1,7 +1,7 @@
 
 from pypdf import PdfReader
 
-pdf_path = "documents/sample.pdf"
+pdf_path = "E:\Rag Project\RAG-DOCUMENT-ASSISTANT\documents\Introduction_to_Python_Programming-WEB.pdf"
 
 reader = PdfReader(pdf_path, strict=False)
 

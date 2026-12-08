@@ -18,15 +18,30 @@ vectorstore = Chroma(
 query = input("Enter your question: ")
 
 # 4. Search relevant chunks
-results = vectorstore.similarity_search(
-    query,
-    k=5
-)
+# results = vectorstore.similarity_search(
+#     query,
+#     k=5
+# )
+# 4. Search relevant chunks
+results_with_scores = vectorstore.similarity_search_with_relevance_scores(query, k=5)
+
+# Keep only (doc, score) pairs that meet the similarity threshold
+valid_results = [(doc, score) for doc, score in results_with_scores if score >= 0.5]
 
 # 5. Display results
-print("\nRelevant Information:\n")
+if not valid_results:
+    print("Answer not found in the uploaded document.")
+else:
+    context = "\n\n".join([doc.page_content for doc, _ in valid_results])
 
-for i, doc in enumerate(results):
-    print(f"\nResult {i+1}:")
-    print(doc.page_content)
-    print("-" * 50)
+    print("\nRelevant Information:\n")
+    for i, (doc, score) in enumerate(valid_results):
+        print(f"\nResult {i+1} (Score: {score:.4f}):")
+        print(doc.page_content)
+        print("-" * 50)
+# Debug: inspect raw scores
+for doc, score in results_with_scores:
+    print(f"Score: {score:.4f} | Preview: {doc.page_content[:80]}...")
+
+# Lower the threshold based on your model's score range
+valid_results = [(doc, score) for doc, score in results_with_scores if score >= 0.35]

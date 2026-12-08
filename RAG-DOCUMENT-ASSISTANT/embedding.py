@@ -26,7 +26,8 @@ vectorstore = Chroma.from_texts(
     texts=chunks,
     embedding=embedding_model,
     persist_directory="vectorstore",
-    collection_name="rag_documents"
+    collection_name="rag_documents",
+    collection_metadata={"hnsw:space": "cosine"}
 )
 
 print("All embeddings stored successfully!")
