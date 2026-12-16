@@ -82,7 +82,6 @@ def load_rag_system():
         model_kwargs={"device": device},
         encode_kwargs={"batch_size": 32}
     )
-    ...
 
 
     vectorstore = Chroma(
@@ -595,9 +594,9 @@ if not st.session_state.messages:
     st.markdown("**Try asking something:**")
 
     suggestions = [
-        "What is Amazon EC2?",
-        "Explain IAM users.",
-        "What is a security group?"
+        "What is Tuple ?",
+        "Explain For Loop.",
+        "What is Slicing?"
     ]
 
     suggestion_cols = st.columns(3)
