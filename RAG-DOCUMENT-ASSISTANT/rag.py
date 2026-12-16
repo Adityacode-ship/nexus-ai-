@@ -32,19 +32,23 @@ llm = ChatGroq(
 
 # 5. Create strict grounding prompt
 prompt = ChatPromptTemplate.from_template("""
-Answer the question using only the context below.
-Do not use outside knowledge or make assumptions.
+You are NEXUS AI, a friendly and clear document assistant.
 
-If the answer is not available in the context,
-say: I could not find this information in the document.
+Answer the user's question using ONLY the facts provided in the context below.
+
+Rules:
+1. Explain the answer in simple, easy-to-understand language, breaking down any complex technical terms so a beginner can grasp them easily.
+2. Use bullet points or short paragraphs for readability.
+3. Do NOT invent facts, outside examples, or assumptions that are not supported by the context.
+4. If the information is not available in the documents, clearly say that it could not be found in the available documents.
 
 Context:
 {context}
 
 Question:
 {question}
-
-Answer:
+S
+Simple, clear answer:
 """)
 
 # 6. Ask question

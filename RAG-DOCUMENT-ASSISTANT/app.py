@@ -15,10 +15,7 @@ from langchain_chroma import Chroma
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.prompts import ChatPromptTemplate
 
-
-# ==========================================
 # 1. CONFIGURATION
-# ==========================================
 
 st.set_page_config(
     page_title="NEXUS AI | Document Intelligence",
@@ -38,10 +35,7 @@ if "messages" not in st.session_state:
 if "pending_question" not in st.session_state:
     st.session_state.pending_question = None
 
-
-# ==========================================
 # 2. DOCUMENT REGISTRY
-# ==========================================
 
 def load_registry():
 
@@ -66,10 +60,7 @@ def save_registry(documents):
             ensure_ascii=False
         )
 
-
-# ==========================================
 # 3. LOAD RAG SYSTEM
-# ==========================================
 
 @st.cache_resource
 def load_rag_system():
@@ -94,9 +85,7 @@ def load_rag_system():
     return vectorstore, llm
 
 
-# ==========================================
 # 4. PDF INGESTION
-# ==========================================
 
 def process_pdf(uploaded_file, vectorstore):
 
@@ -177,9 +166,6 @@ def process_pdf(uploaded_file, vectorstore):
     return True, f"Successfully indexed {len(chunks)} chunks."
 
 
-# ==========================================
-# 5. DELETE DOCUMENT
-# ==========================================
 
 def delete_document(document_id, vectorstore):
 
@@ -210,9 +196,7 @@ def delete_document(document_id, vectorstore):
     return True
 
 
-# ==========================================
 # 6. CUSTOM UI DESIGN
-# ==========================================
 
 
 st.markdown("""
@@ -521,10 +505,7 @@ with st.sidebar:
         st.session_state.pending_question = None
         st.rerun()
 
-
-# ==========================================
 # 10. MAIN DASHBOARD
-# ==========================================
 
 st.markdown(
     '<div class="status">● SYSTEM ONLINE | RAG ENGINE ACTIVE</div>',
@@ -663,10 +644,7 @@ if submitted and question.strip():
 
     st.session_state.pending_question = question.strip()
 
-
-# ==========================================
 # 12. GENERATE AI RESPONSE
-# ==========================================
 
 if st.session_state.pending_question:
 

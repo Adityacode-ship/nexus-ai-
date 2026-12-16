@@ -32,3 +32,4 @@ with open("extracted_text.txt", "w", encoding="utf-8") as file:
     file.write(extracted_text)
 
 print("\nText saved successfully!")
+
